@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduQuest — ระบบจัดการการเรียน</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060810;--surface:#0d1117;--card:#111827;--border:#1f2937;--border2:#374151;
+  --primary:#6366f1;--cyan:#22d3ee;--amber:#f59e0b;--green:#10b981;--red:#ef4444;
+  --text:#f1f5f9;--muted:#6b7280;--muted2:#9ca3af;
+  --font:'Kanit',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-weight:300;min-height:100vh;overflow-x:hidden}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(99,102,241,.12),transparent 70%);top:-200px;left:-200px}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(34,211,238,.08),transparent 70%);bottom:-100px;right:-100px}
+.page{display:none;min-height:100vh;position:relative;z-index:1}
+.page.active{display:flex}
+#page-login{align-items:center;justify-content:center;flex-direction:column;padding:20px}
+.login-box{width:100%;max-width:420px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:40px;animation:fadeUp .5s ease}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .logo-icon{font-size:44px;display:block;margin-bottom:8px}
+.login-logo h1{font-size:26px;font-weight:700;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.login-logo p{color:var(--muted2);font-size:13px;margin-top:4px}
+.role-tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:24px;gap:4px}
+.role-tab{flex:1;padding:10px;text-align:center;border-radius:9px;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:500;color:var(--muted2);transition:all .2s;border:none;background:transparent}
+.role-tab.active{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;color:var(--muted2);margin-bottom:5px}
+.form-group input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:var(--font);font-size:14px;outline:none;transition:border .2s}
+.form-group input:focus{border-color:var(--primary)}
+.form-group input::placeholder{color:var(--muted)}
+.btn-login{width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--primary),#4f46e5);color:#fff;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;margin-top:6px;transition:opacity .2s}
+.btn-login:hover{opacity:.9}
+.demo-hint{text-align:center;margin-top:16px;font-size:12px;color:var(--muted);line-height:1.8}
+.demo-hint span{color:var(--cyan);font-family:var(--mono);font-size:11px}
+#page-app{flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:56px;background:rgba(13,17,23,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-logo{font-size:17px;font-weight:700;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.topbar-role{font-size:10px;padding:2px 9px;border-radius:99px;font-family:var(--mono);font-weight:600}
+.role-student-badge{background:rgba(99,102,241,.2);color:#818cf8}
+.role-teacher-badge{background:rgba(245,158,11,.2);color:var(--amber)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-user{font-size:13px;color:var(--muted2)}
+.btn-logout{background:none;border:1px solid var(--border);color:var(--muted2);padding:5px 12px;border-radius:7px;cursor:pointer;font-family:var(--font);font-size:12px;transition:all .2s}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+.nav-tabs{display:flex;gap:2px;padding:10px 20px 0;border-bottom:1px solid var(--border);background:var(--surface);overflow-x:auto}
+.nav-tab{padding:9px 16px;border:none;background:none;color:var(--muted2);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all .2s}
+.nav-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.nav-tab:hover:not(.active){color:var(--text)}
+.content{flex:1;padding:24px 20px;max-width:1100px;width:100%;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.card-sm{padding:14px 18px}
+.btn{padding:9px 16px;border:none;border-radius:8px;cursor:pointer;font-family:var(--font);font-size:13px;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#4f46e5}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--muted2);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.btn-danger{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+.btn-danger:hover{background:rgba(239,68,68,.2)}
+.btn-full{width:100%;justify-content:center}
+.inp{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:border .2s;margin-bottom:8px}
+.inp:focus{border-color:var(--primary)}
+select.inp{cursor:pointer}
+textarea.inp{resize:vertical}
+.inp-row{display:flex;gap:8px}
+.inp-row .inp{margin-bottom:0}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.section-title{font-size:15px;font-weight:600}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.stat-icon{font-size:22px;margin-bottom:6px}
+.stat-label{font-size:11px;color:var(--muted2);margin-bottom:3px}
+.stat-val{font-size:20px;font-weight:700;font-family:var(--mono)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.empty{text-align:center;padding:36px;color:var(--muted);font-size:13px}
+.empty-icon{font-size:36px;display:block;margin-bottom:8px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-family:var(--mono)}
+.hw-item{display:flex;align-items:center;gap:12px;padding:11px 10px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;border-radius:8px}
+.hw-item:last-child{border-bottom:none}
+.hw-item:hover{background:rgba(255,255,255,.03)}
+.hw-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.hw-info{flex:1}
+.hw-name{font-size:13px;font-weight:500}
+.hw-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.due-soon{color:var(--red)}
+.due-ok{color:var(--green)}
+.due-warn{color:var(--amber)}
+.spider-section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.dashboard-grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+.right-panel{display:flex;flex-direction:column;gap:14px}
+.spider-legend{display:flex;gap:16px;justify-content:center;margin-top:10px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted2)}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.teacher-grid{display:grid;grid-template-columns:280px 1fr;gap:18px}
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px}
+.form-card h3{font-size:12px;font-weight:600;color:var(--muted2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.04em}
+.scores-table{width:100%;border-collapse:collapse}
+.scores-table th{text-align:left;font-size:11px;color:var(--muted2);font-weight:500;padding:7px 10px;border-bottom:1px solid var(--border)}
+.scores-table td{padding:9px 10px;font-size:13px;border-bottom:1px solid var(--border)}
+.scores-table tr:last-child td{border-bottom:none}
+.scores-table tbody tr:hover td{background:rgba(255,255,255,.02)}
+.subject-pill{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:9px;margin-bottom:7px;cursor:pointer;transition:border-color .2s}
+.subject-pill:hover{border-color:var(--primary)}
+.subject-pill.selected{border-color:var(--primary);background:rgba(99,102,241,.08)}
+/* TIMETABLE */
+.timetable-wrap{overflow-x:auto}
+.timetable{display:grid;grid-template-columns:50px repeat(5,1fr);min-width:560px}
+.tt-head{background:var(--surface);font-size:12px;font-weight:600;color:var(--muted2);padding:10px 6px;text-align:center;border-bottom:1px solid var(--border);position:sticky;top:56px;z-index:4}
+.tt-head.today{color:var(--primary)}
+.tt-time{font-size:10px;color:var(--muted);font-family:var(--mono);text-align:right;padding-right:6px;height:40px;display:flex;align-items:flex-start;padding-top:2px}
+.tt-cell{border-right:1px solid rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.04);height:40px;position:relative}
+.tt-cell.today{background:rgba(99,102,241,.03)}
+.tt-event{position:absolute;left:2px;right:2px;border-radius:6px;padding:4px 7px;cursor:pointer;z-index:3;transition:filter .15s}
+.tt-event:hover{filter:brightness(1.25)}
+.tt-event-name{font-weight:600;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt-event-room{font-size:10px;opacity:.75;margin-top:1px}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .15s ease}
+.modal-overlay.hidden{display:none;animation:none}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;width:100%;max-width:500px;padding:26px;animation:fadeUp .2s ease;max-height:90vh;overflow-y:auto}
+.modal-lg{max-width:620px}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.modal-title{font-size:16px;font-weight:700}
+.modal-sub{font-size:12px;color:var(--muted2);margin-top:3px}
+.modal-close{background:none;border:none;color:var(--muted2);font-size:22px;cursor:pointer;line-height:1;padding:0;flex-shrink:0}
+.modal-close:hover{color:var(--text)}
+.modal-label{font-size:11px;color:var(--muted2);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;margin-top:12px;display:block}
+.info-row{display:flex;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-label{color:var(--muted2);min-width:100px;flex-shrink:0;font-size:12px}
+.info-val{flex:1;font-weight:500}
+.drop-zone{border:2px dashed var(--border2);border-radius:10px;padding:24px 16px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:8px}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--primary);background:rgba(99,102,241,.06)}
+.drop-zone-icon{font-size:28px;margin-bottom:6px}
+.drop-zone-label{font-size:13px;color:var(--muted2)}
+.drop-zone-label b{color:var(--primary)}
+.divider-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:10px 0}
+.divider-or::before,.divider-or::after{content:'';flex:1;height:1px;background:var(--border)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fade-in{animation:fadeUp .3s ease both}
+@media(max-width:768px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .dashboard-grid,.teacher-grid{grid-template-columns:1fr}
+  .content{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+
+<div id="page-login" class="page active">
+  <div class="login-box">
+    <div class="login-logo">
+      <span class="logo-icon">🎓</span>
+      <h1>EduQuest</h1>
+      <p>ระบบจัดการการเรียนรู้</p>
+    </div>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('student')">👨‍🎓 นักเรียน</button>
+      <button class="role-tab" onclick="setRole('teacher')">👩‍🏫 ครู/อาจารย์</button>
+    </div>
+    <div class="form-group"><label>ชื่อผู้ใช้</label><input type="text" id="login-user" placeholder="กรอกชื่อผู้ใช้"/></div>
+    <div class="form-group"><label>รหัสผ่าน</label><input type="password" id="login-pass" placeholder="กรอกรหัสผ่าน"/></div>
+    <button class="btn-login" onclick="doLogin()">เข้าสู่ระบบ</button>
+    <div class="demo-hint">นักเรียน <span>student / 1234</span> &nbsp;|&nbsp; ครู <span>teacher / 1234</span></div>
+  </div>
+</div>
+
+<div id="page-app" class="page">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">🎓 EduQuest</span>
+      <span class="topbar-role" id="role-badge"></span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-user" id="user-label"></span>
+      <button class="btn-logout" onclick="doLogout()">ออกจากระบบ</button>
+    </div>
+  </div>
+  <div class="nav-tabs" id="nav-tabs"></div>
+  <div class="content" id="app-content"></div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <div><div class="modal-title" id="modal-title"></div><div class="modal-sub" id="modal-sub"></div></div>
+      <button class="modal-close" onclick="closeModal()">&#215;</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const DB = {
+  currentUser:null, currentRole:'student',
+  gradesView:{subjectId:null,topicId:null}, spiderView:'outer',
+  submissions:{}, selectedFile:null, selectedSubjectId:1,
+
+  subjects:[
+    {id:1,name:'คณิตศาสตร์',color:'#6366f1',emoji:'📐',topics:[{id:'t1',name:'อินทิกรัล',weight:30},{id:'t2',name:'Combinations',weight:25},{id:'t3',name:'สถิติ',weight:25},{id:'t4',name:'เมทริกซ์',weight:20}]},
+    {id:2,name:'ภาษาอังกฤษ',color:'#22d3ee',emoji:'🗣️',topics:[{id:'t5',name:'Grammar',weight:35},{id:'t6',name:'Vocabulary',weight:30},{id:'t7',name:'Reading',weight:35}]},
+    {id:3,name:'วิทยาศาสตร์',color:'#10b981',emoji:'🔬',topics:[{id:'t8',name:'ฟิสิกส์',weight:40},{id:'t9',name:'เคมี',weight:35},{id:'t10',name:'ชีววิทยา',weight:25}]},
+    {id:4,name:'ประวัติศาสตร์',color:'#f59e0b',emoji:'📜',topics:[{id:'t11',name:'ประวัติไทย',weight:50},{id:'t12',name:'ประวัติโลก',weight:50}]},
+    {id:5,name:'ศิลปะ',color:'#ec4899',emoji:'🎨',topics:[{id:'t13',name:'ทฤษฎีสี',weight:40},{id:'t14',name:'ประติมากรรม',weight:60}]},
+    {id:6,name:'พลศึกษา',color:'#f97316',emoji:'⚽',topics:[{id:'t15',name:'ทักษะกีฬา',weight:60},{id:'t16',name:'สุขภาพ',weight:40}]},
+  ],
+  studentScores:{'t1':{score:82,max:100},'t2':{score:75,max:100},'t3':{score:90,max:100},'t4':{score:68,max:100},'t5':{score:72,max:100},'t6':{score:85,max:100},'t7':{score:60,max:100},'t8':{score:88,max:100},'t9':{score:70,max:100},'t10':{score:95,max:100},'t11':{score:55,max:100},'t12':{score:62,max:100},'t13':{score:78,max:100},'t14':{score:82,max:100},'t15':{score:91,max:100},'t16':{score:87,max:100}},
+  classAvgScores:{'t1':70,'t2':68,'t3':74,'t4':72,'t5':65,'t6':70,'t7':68,'t8':75,'t9':72,'t10':80,'t11':60,'t12':65,'t13':70,'t14':68,'t15':75,'t16':72},
+  homework:[
+    {id:1,subjectId:1,topicId:'t1',name:'แบบฝึกหัดอินทิกรัล บทที่ 3',due:'2026-03-05',submitted:false,description:'ทำแบบฝึกหัดหน้า 45–52 ข้อ 1–20 ส่งเป็นไฟล์ PDF',maxScore:20,attachLink:'https://drive.google.com/example'},
+    {id:2,subjectId:2,topicId:'t5',name:'Essay: My Future Career',due:'2026-03-03',submitted:true,description:'เขียน Essay ภาษาอังกฤษ 300–500 คำ หัวข้อ My Future Career ส่งไฟล์ .docx',maxScore:17,attachLink:''},
+    {id:3,subjectId:3,topicId:'t8',name:'Lab Report: แรงและการเคลื่อนที่',due:'2026-03-10',submitted:false,description:'เขียน Lab Report จากการทดลองในชั่วโมง Lab ตามรูปแบบที่กำหนด',maxScore:30,attachLink:''},
+    {id:4,subjectId:1,topicId:'t3',name:'Stat Project: Survey Analysis',due:'2026-03-15',submitted:false,description:'วิเคราะห์ข้อมูล Survey 50 คน หาค่าเฉลี่ย มัธยฐาน ฐานนิยม สรุปผล',maxScore:25,attachLink:'https://docs.google.com/example'},
+    {id:5,subjectId:4,topicId:'t11',name:'รายงาน: อาณาจักรสุโขทัย',due:'2026-03-01',submitted:true,description:'เขียนรายงานประวัติศาสตร์ 3–5 หน้า พร้อมบรรณานุกรม',maxScore:15,attachLink:''},
+  ],
+  timetable:[
+    {id:'tt1',day:1,subjectId:1,room:'ห้อง 301',start:'08:30',end:'10:30',type:'lecture',teacher:'อ.สมศรี วิชาการ',note:'เตรียมหนังสือบทที่ 5'},
+    {id:'tt2',day:1,subjectId:2,room:'ห้อง 201',start:'12:00',end:'14:00',type:'lecture',teacher:'อ.วิภา ภาษาดี',note:''},
+    {id:'tt3',day:1,subjectId:3,room:'Lab 1',start:'14:00',end:'15:30',type:'lab',teacher:'อ.ชัย วิทยา',note:'ใส่ชุด Lab'},
+    {id:'tt4',day:2,subjectId:3,room:'Lab 2',start:'09:00',end:'10:30',type:'lab',teacher:'อ.ชัย วิทยา',note:''},
+    {id:'tt5',day:2,subjectId:4,room:'ห้อง 105',start:'12:00',end:'13:30',type:'lecture',teacher:'อ.มาลี ประวัติ',note:''},
+    {id:'tt6',day:2,subjectId:1,room:'ห้อง 301',start:'14:00',end:'15:30',type:'tutorial',teacher:'อ.สมศรี วิชาการ',note:'เตรียมแบบฝึกหัด'},
+    {id:'tt7',day:3,subjectId:2,room:'ห้อง 202',start:'09:00',end:'11:00',type:'lecture',teacher:'อ.วิภา ภาษาดี',note:''},
+    {id:'tt8',day:3,subjectId:5,room:'Studio A',start:'13:00',end:'15:00',type:'lecture',teacher:'อ.ศิลปา ครีเอทีฟ',note:''},
+    {id:'tt9',day:4,subjectId:1,room:'ห้อง 301',start:'08:30',end:'10:00',type:'lecture',teacher:'อ.สมศรี วิชาการ',note:''},
+    {id:'tt10',day:4,subjectId:3,room:'ห้อง 401',start:'12:00',end:'13:30',type:'lecture',teacher:'อ.ชัย วิทยา',note:''},
+    {id:'tt11',day:4,subjectId:6,room:'สนามกีฬา',start:'14:30',end:'16:00',type:'lab',teacher:'อ.สุรชัย พลศึกษา',note:'สวมชุดกีฬา'},
+    {id:'tt12',day:5,subjectId:2,room:'ห้อง 201',start:'09:00',end:'10:30',type:'lecture',teacher:'อ.วิภา ภาษาดี',note:''},
+    {id:'tt13',day:5,subjectId:4,room:'ห้อง 105',start:'13:00',end:'14:30',type:'lecture',teacher:'อ.มาลี ประวัติ',note:''},
+    {id:'tt14',day:5,subjectId:5,room:'Studio A',start:'14:30',end:'16:00',type:'tutorial',teacher:'อ.ศิลปา ครีเอทีฟ',note:''},
+  ],
+  assignments:[
+    {id:'a1',subjectId:1,topicId:'t1',name:'แบบฝึกหัด 1.1',date:'2026-01-15',myScore:85,maxScore:100,classScores:[95,90,88,85,82,80,78,75,74,72,70,68,65,63,60,58,55,52,50,48,45,42,40,38,35,32,30,28]},
+    {id:'a2',subjectId:1,topicId:'t1',name:'สอบกลางภาค',date:'2026-02-01',myScore:78,maxScore:100,classScores:[99,95,90,88,85,82,80,78,75,74,72,70,68,65,62,60,58,55,52,50,48,45,42,40,38,35,32,30]},
+    {id:'a3',subjectId:1,topicId:'t2',name:'แบบฝึกหัด Combi 1',date:'2026-01-20',myScore:72,maxScore:100,classScores:[98,92,88,85,82,80,78,76,74,72,70,68,66,64,62,60,58,55,52,50,48,46,44,42,40,38,36,34]},
+    {id:'a4',subjectId:1,topicId:'t3',name:'Project สถิติ',date:'2026-02-15',myScore:88,maxScore:100,classScores:[95,93,90,88,86,84,82,80,78,76,74,72,70,68,66,64,62,60,58,56,54,52,50,48,46,44,42,40]},
+    {id:'a5',subjectId:3,topicId:'t8',name:'Lab: แรงโน้มถ่วง',date:'2026-01-22',myScore:90,maxScore:100,classScores:[98,95,93,90,88,86,84,82,80,78,76,74,72,70,68,66,64,62,60,58,56,54,52,50,48,46,44,42]},
+    {id:'a6',subjectId:3,topicId:'t10',name:'รายงานเซลล์',date:'2026-02-18',myScore:95,maxScore:100,classScores:[98,97,96,95,93,92,90,88,86,84,82,80,78,76,74,72,70,68,66,64,62,60,58,56,54,52,50,48]},
+  ],
+  gradingEntries:[],
+};
+
+// UTILS
+function getSubjectScore(sid){const sub=DB.subjects.find(s=>s.id===sid);if(!sub)return 0;let tw=0,ws=0;sub.topics.forEach(t=>{const sc=DB.studentScores[t.id];if(sc){ws+=(sc.score/sc.max)*100*t.weight;tw+=t.weight;}});return tw?ws/tw:0;}
+function getSubjectAvg(sid){const sub=DB.subjects.find(s=>s.id===sid);if(!sub)return 0;let tw=0,ws=0;sub.topics.forEach(t=>{const a=DB.classAvgScores[t.id];if(a!==undefined){ws+=a*t.weight;tw+=t.weight;}});return tw?ws/tw:0;}
+function daysUntil(d){const a=new Date(d),b=new Date();b.setHours(0,0,0,0);a.setHours(0,0,0,0);return Math.round((a-b)/86400000);}
+function getRank(my,arr){const s=[...arr].sort((a,b)=>b-a);return{rank:s.findIndex(x=>x<=my)+1,total:s.length};}
+function genId(){return 'id'+Math.random().toString(36).slice(2,8);}
+function nowStr(){const n=new Date();return n.toLocaleDateString('th-TH')+' '+n.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});}
+const DAYS=['','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์'];
+
+// MODAL
+function openModal(title,sub,html,large){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-sub').textContent=sub||'';
+  document.getElementById('modal-body').innerHTML=html;
+  document.getElementById('modal-box').className='modal'+(large?' modal-lg':'');
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.add('hidden');}
+document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// AUTH
+let currentRole='student';
+function setRole(r){currentRole=r;document.querySelectorAll('.role-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&r==='student')||(i===1&&r==='teacher')));}
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim(),p=document.getElementById('login-pass').value.trim();
+  if(currentRole==='student'&&u==='student'&&p==='1234'){DB.currentUser='นายสมชาย ใจดี';DB.currentRole='student';showApp();}
+  else if(currentRole==='teacher'&&u==='teacher'&&p==='1234'){DB.currentUser='อ.สมศรี วิชาการ';DB.currentRole='teacher';showApp();}
+  else alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+}
+function doLogout(){
+  DB.currentUser=null;DB.spiderView='outer';DB.gradesView={subjectId:null,topicId:null};
+  document.getElementById('page-login').classList.add('active');
+  document.getElementById('page-app').classList.remove('active');
+  document.getElementById('login-user').value='';document.getElementById('login-pass').value='';
+  closeModal();
+}
+function showApp(){
+  document.getElementById('page-login').classList.remove('active');
+  document.getElementById('page-app').classList.add('active');
+  document.getElementById('role-badge').textContent=DB.currentRole==='student'?'STUDENT':'TEACHER';
+  document.getElementById('role-badge').className='topbar-role '+(DB.currentRole==='student'?'role-student-badge':'role-teacher-badge');
+  document.getElementById('user-label').textContent=DB.currentUser;
+  renderNav();renderTab();
+}
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// NAV
+let activeTab='dashboard';
+function renderNav(){
+  const tabs=DB.currentRole==='student'
+    ?[['dashboard','🏠 Dashboard'],['timetable','📅 ตารางเรียน'],['homework','📚 การบ้าน'],['grades','📊 คะแนน']]
+    :[['dashboard','🏠 ภาพรวม'],['timetable','📅 ตารางเรียน'],['homework','📚 งาน/การบ้าน'],['grading','✏️ ให้คะแนน'],['subjects','📋 วิชา']];
+  activeTab=tabs[0][0];
+  document.getElementById('nav-tabs').innerHTML=tabs.map(([id,label])=>`<button class="nav-tab ${id===activeTab?'active':''}" onclick="switchTab('${id}')">${label}</button>`).join('');
+}
+function switchTab(id){
+  activeTab=id;
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.toggle('active',t.getAttribute('onclick')&&t.getAttribute('onclick').includes(`'${id}'`)));
+  renderTab();
+}
+function renderTab(){
+  const c=document.getElementById('app-content');
+  if(DB.currentRole==='student'){
+    if(activeTab==='dashboard')c.innerHTML=studentDashHTML();
+    else if(activeTab==='timetable')c.innerHTML=buildTimetable(false);
+    else if(activeTab==='homework')c.innerHTML=studentHWHTML();
+    else if(activeTab==='grades')c.innerHTML=studentGradesHTML();
+    if(activeTab==='dashboard')setTimeout(drawSpider,50);
+  } else {
+    if(activeTab==='dashboard')c.innerHTML=teacherDashHTML();
+    else if(activeTab==='timetable')c.innerHTML=buildTimetable(true);
+    else if(activeTab==='homework')c.innerHTML=teacherHWHTML();
+    else if(activeTab==='grading')c.innerHTML=teacherGradingHTML();
+    else if(activeTab==='subjects')c.innerHTML=teacherSubjectsHTML();
+  }
+}
+
+// ── STUDENT DASHBOARD
+function studentDashHTML(){
+  const pending=DB.homework.filter(h=>!h.submitted).length;
+  const avg=Math.round(DB.subjects.reduce((s,sub)=>s+getSubjectScore(sub.id),0)/DB.subjects.length);
+  const cavg=Math.round(DB.subjects.reduce((s,sub)=>s+getSubjectAvg(sub.id),0)/DB.subjects.length);
+  const sr=Math.round((DB.homework.filter(h=>h.submitted).length/DB.homework.length)*100);
+  return`<div class="stats-row fade-in">
+    <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-label">คะแนนเฉลี่ย</div><div class="stat-val" style="color:var(--green)">${avg}%</div></div>
+    <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-label">ค่าเฉลี่ยห้อง</div><div class="stat-val" style="color:var(--cyan)">${cavg}%</div></div>
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">ส่งงานแล้ว</div><div class="stat-val" style="color:#818cf8">${sr}%</div></div>
+    <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-label">งานค้างส่ง</div><div class="stat-val" style="color:${pending>0?'var(--red)':'var(--green)'}">${pending}</div></div>
+  </div>
+  <div class="dashboard-grid fade-in">
+    <div class="spider-section">
+      <div class="section-header">
+        <div class="section-title" id="spider-title">แผนภูมิสมรรถนะรายวิชา</div>
+        <span style="display:none;font-size:12px;color:var(--cyan);cursor:pointer" id="spider-back" onclick="spiderBack()">← กลับ</span>
+      </div>
+      <div style="display:flex;justify-content:center"><canvas id="spiderChart" width="360" height="300" style="cursor:pointer"></canvas></div>
+      <div class="spider-legend"><div class="legend-item"><div class="legend-dot" style="background:#818cf8"></div>คะแนนของคุณ</div><div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>ค่าเฉลี่ยห้อง</div></div>
+      <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px">คลิกที่ชื่อวิชาเพื่อดูรายหัวข้อ</p>
+    </div>
+    <div class="right-panel">
+      <div class="card">
+        <div style="margin-bottom:12px"><div style="font-size:14px;font-weight:600">${DB.currentUser}</div><div style="font-size:11px;color:var(--muted2);margin-top:2px">ปีการศึกษา 2568 · ภาคเรียนที่ 2</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          ${DB.subjects.map(sub=>{const s=Math.round(getSubjectScore(sub.id)),a=Math.round(getSubjectAvg(sub.id)),d=s-a;
+            return`<div style="padding:9px 11px;background:var(--bg);border:1px solid var(--border);border-radius:9px">
+              <div style="font-size:10px;color:var(--muted2);margin-bottom:3px">${sub.emoji} ${sub.name}</div>
+              <div style="font-size:17px;font-weight:700;font-family:var(--mono);color:${sub.color}">${s}%</div>
+              <div style="font-size:10px;color:${d>=0?'var(--green)':'var(--red)'};margin-top:1px">${d>=0?'▲':'▼'} ${Math.abs(d)}%</div>
+            </div>`;}).join('')}
+        </div>
+      </div>
+      <div class="card card-sm">
+        <div class="section-title" style="margin-bottom:10px;font-size:13px">งานใกล้ถึงกำหนด</div>
+        ${DB.homework.filter(h=>!h.submitted).sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,4).map(hw=>{
+          const sub=DB.subjects.find(s=>s.id===hw.subjectId),d=daysUntil(hw.due);
+          return`<div class="hw-item" onclick="openHWDetail(${hw.id})">
+            <div class="hw-dot" style="background:${sub.color}"></div>
+            <div class="hw-info"><div class="hw-name">${hw.name}</div><div class="hw-meta">${sub.name}</div></div>
+            <div class="${d<=0?'due-soon':d<=2?'due-warn':'due-ok'}" style="font-size:11px;font-family:var(--mono);white-space:nowrap">${d<=0?'เลยกำหนด':d+' วัน'}</div>
+          </div>`;}).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── TIMETABLE (shared)
+function buildTimetable(editable){
+  const days=['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์'];
+  const todayDow=new Date().getDay(),todayCol=todayDow>=1&&todayDow<=5?todayDow-1:-1;
+  const slots=[];for(let h=8;h<17;h++){slots.push(`${String(h).padStart(2,'0')}:00`);slots.push(`${String(h).padStart(2,'0')}:30`);}
+  const t2r=t=>{const[hh,mm]=t.split(':').map(Number);return(hh-8)*2+(mm>=30?1:0);};
+  const typeColor=ev=>{const sub=DB.subjects.find(s=>s.id===ev.subjectId);return ev.type==='lab'?'#10b981':ev.type==='tutorial'?'#f59e0b':sub?.color||'#6366f1';};
+  const todayClasses=DB.timetable.filter(c=>c.day===(todayCol+1));
+  return`<div class="fade-in">
+    <div class="section-header">
+      <div class="section-title">ตารางเรียนประจำสัปดาห์</div>
+      ${editable?`<button class="btn btn-primary btn-sm" onclick="openAddClassModal()">+ เพิ่มคาบ</button>`:''}
+    </div>
+    ${todayClasses.length?`<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px">
+      ${todayClasses.map(c=>{const sub=DB.subjects.find(s=>s.id===c.subjectId);
+        return`<div style="flex-shrink:0;background:${sub.color}18;border:1px solid ${sub.color}40;border-radius:10px;padding:10px 14px;min-width:150px;cursor:pointer"
+          onclick="${editable?`openEditClassModal('${c.id}')`:`openClassDetail('${c.id}')`}">
+          <div style="font-size:10px;color:${sub.color};font-family:var(--mono);margin-bottom:3px">${c.start}–${c.end}</div>
+          <div style="font-size:13px;font-weight:600">${sub.name}</div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:1px">${c.room} · ${c.teacher}</div>
+        </div>`;}).join('')}
+    </div>`:''}
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="timetable-wrap"><div class="timetable">
+        <div class="tt-head"></div>
+        ${days.map((d,i)=>`<div class="tt-head ${i===todayCol?'today':''}">${d}${i===todayCol?'<br><span style="font-size:9px;color:var(--primary)">วันนี้</span>':''}</div>`).join('')}
+        ${slots.map((slot,rowIdx)=>{
+          const isH=slot.endsWith(':00');
+          return`<div class="tt-time">${isH?slot:''}</div>`+[1,2,3,4,5].map(dn=>{
+            const isT=(dn-1)===todayCol;
+            const evs=DB.timetable.filter(e=>e.day===dn&&t2r(e.start)===rowIdx);
+            return`<div class="tt-cell ${isT?'today':''}">${evs.map(ev=>{const sub=DB.subjects.find(s=>s.id===ev.subjectId),tc=typeColor(ev),span=t2r(ev.end)-t2r(ev.start);
+              return`<div class="tt-event" style="background:${tc}22;border-left:3px solid ${tc};top:1px;height:${span*40-2}px"
+                onclick="${editable?`openEditClassModal('${ev.id}')`:`openClassDetail('${ev.id}')`}">
+                <div class="tt-event-name" style="color:${tc}">${sub?.name||''}</div>
+                <div class="tt-event-room">${ev.room}</div>
+              </div>`;}).join('')}</div>`;}).join('');}).join('')}
+      </div></div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap">
+      ${[['#6366f1','Lecture'],['#10b981','Lab'],['#f59e0b','Tutorial']].map(([c,l])=>`<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted2)"><div style="width:9px;height:9px;border-radius:2px;background:${c};opacity:.8"></div>${l}</div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function openClassDetail(id){
+  const ev=DB.timetable.find(e=>e.id===id);if(!ev)return;
+  const sub=DB.subjects.find(s=>s.id===ev.subjectId);
+  const typeLabel=ev.type==='lab'?'Lab':ev.type==='tutorial'?'Tutorial':'Lecture';
+  openModal(`${sub.emoji} ${sub.name}`,`${typeLabel} · ${DAYS[ev.day]}`,`
+    <div class="info-row"><div class="info-label">วัน</div><div class="info-val">${DAYS[ev.day]}</div></div>
+    <div class="info-row"><div class="info-label">เวลา</div><div class="info-val" style="font-family:var(--mono)">${ev.start} – ${ev.end}</div></div>
+    <div class="info-row"><div class="info-label">ห้องเรียน</div><div class="info-val">${ev.room}</div></div>
+    <div class="info-row"><div class="info-label">ประเภท</div><div class="info-val">${typeLabel}</div></div>
+    <div class="info-row"><div class="info-label">อาจารย์</div><div class="info-val">${ev.teacher||'-'}</div></div>
+    <div class="info-row"><div class="info-label">หมายเหตุ</div><div class="info-val">${ev.note||'-'}</div></div>
+    <div style="margin-top:14px;background:var(--bg);border-radius:8px;padding:12px">
+      <div style="font-size:11px;color:var(--muted2);margin-bottom:6px">Topics ในวิชานี้</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${(sub?.topics||[]).map(t=>`<span class="tag" style="background:${sub.color}18;color:${sub.color}">${t.name}</span>`).join('')}</div>
+    </div>
+  `);
+}
+
+// ── STUDENT HOMEWORK
+function studentHWHTML(){
+  const pending=DB.homework.filter(h=>!h.submitted),done=DB.homework.filter(h=>h.submitted);
+  return`<div class="section-header fade-in"><div class="section-title">การบ้านทั้งหมด</div><span style="font-size:12px;color:var(--muted2)">ค้างส่ง ${pending.length} / ${DB.homework.length}</span></div>
+  <div class="fade-in" style="margin-bottom:20px">
+    <div style="font-size:12px;color:var(--amber);margin-bottom:8px;font-weight:600">⏳ ยังไม่ส่ง</div>
+    ${pending.map(hw=>{const sub=DB.subjects.find(s=>s.id===hw.subjectId),d=daysUntil(hw.due);
+      return`<div class="card card-sm" style="margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="openHWDetail(${hw.id})">
+        <div style="width:38px;height:38px;border-radius:9px;background:${sub.color}20;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${sub.emoji}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:600">${hw.name}</div><div style="font-size:11px;color:var(--muted2);margin-top:2px">${sub.name} · กำหนดส่ง ${hw.due}</div></div>
+        <div class="${d<=0?'due-soon':d<=2?'due-warn':'due-ok'}" style="font-size:11px;font-family:var(--mono);white-space:nowrap">${d<=0?'เลยกำหนด':d+' วัน'}</div>
+        <span style="color:var(--muted)">›</span>
+      </div>`;}).join('')}
+    ${pending.length===0?'<div class="empty"><span class="empty-icon">🎉</span>ส่งครบแล้ว!</div>':''}
+  </div>
+  <div class="fade-in">
+    <div style="font-size:12px;color:var(--green);margin-bottom:8px;font-weight:600">✅ ส่งแล้ว</div>
+    ${done.map(hw=>{const sub=DB.subjects.find(s=>s.id===hw.subjectId),rec=DB.submissions[hw.id];
+      return`<div class="card card-sm" style="margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="openHWDetail(${hw.id})">
+        <div style="width:38px;height:38px;border-radius:9px;background:${sub.color}20;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${sub.emoji}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">${hw.name}</div><div style="font-size:11px;color:var(--muted2);margin-top:2px">${sub.name} · ${rec?'ส่งเมื่อ '+rec.submittedAt:'ส่งแล้ว'}</div></div>
+        <span style="color:var(--green);font-size:12px">✓</span><span style="color:var(--muted)">›</span>
+      </div>`;}).join('')}
+  </div>`;
+}
+
+function openHWDetail(id){
+  const hw=DB.homework.find(h=>h.id===id);if(!hw)return;
+  const sub=DB.subjects.find(s=>s.id===hw.subjectId),topic=sub.topics.find(t=>t.id===hw.topicId),d=daysUntil(hw.due),rec=DB.submissions[id];
+  openModal(hw.name,`${sub.emoji} ${sub.name}`,`
+    <div class="info-row"><div class="info-label">วิชา</div><div class="info-val">${sub.emoji} ${sub.name}</div></div>
+    <div class="info-row"><div class="info-label">หัวข้อ</div><div class="info-val"><span class="tag" style="background:${sub.color}18;color:${sub.color}">${topic?.name||'-'}</span></div></div>
+    <div class="info-row"><div class="info-label">กำหนดส่ง</div><div class="info-val" style="color:${d<=0?'var(--red)':d<=2?'var(--amber)':'var(--green)'}">${hw.due} ${d<=0?'(เลยกำหนด)':d<=2?'(อีก '+d+' วัน!)':'(อีก '+d+' วัน)'}</div></div>
+    <div class="info-row"><div class="info-label">คะแนนเต็ม</div><div class="info-val">${hw.maxScore} คะแนน</div></div>
+    <div class="info-row"><div class="info-label">สถานะ</div><div class="info-val">${hw.submitted?'<span style="color:var(--green)">✓ ส่งแล้ว</span>':'<span style="color:var(--amber)">⏳ ยังไม่ส่ง</span>'}</div></div>
+    ${hw.description?`<div style="margin-top:12px;padding:12px;background:var(--bg);border-radius:8px"><div style="font-size:11px;color:var(--muted2);margin-bottom:5px">รายละเอียดงาน</div><div style="font-size:13px;line-height:1.6">${hw.description}</div></div>`:''}
+    ${hw.attachLink?`<a href="${hw.attachLink}" target="_blank" style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:10px 12px;background:var(--bg);border-radius:8px;color:var(--cyan);font-size:13px;text-decoration:none">🔗 เอกสารประกอบ</a>`:''}
+    ${rec?`<div style="margin-top:12px;padding:12px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:8px">
+      <div style="font-size:11px;color:var(--green);margin-bottom:4px">✓ ส่งงานแล้ว — ${rec.submittedAt}</div>
+      <div style="font-size:12px;color:var(--muted2)">${rec.type==='file'?'📄 '+rec.value:'🔗 '+rec.value}</div>
+    </div>`:''}
+    <div style="margin-top:14px">
+      <button class="btn btn-primary btn-full" onclick="openSubmitModal(${id})">${hw.submitted?'🔄 ส่งใหม่':'📎 ส่งงาน'}</button>
+    </div>
+  `);
+}
+
+// SUBMIT
+let currentHWId=null;
+function openSubmitModal(id){
+  currentHWId=id;DB.selectedFile=null;
+  const hw=DB.homework.find(h=>h.id===id),sub=DB.subjects.find(s=>s.id===hw.subjectId);
+  openModal(`ส่งงาน`,`${sub.emoji} ${hw.name}`,`
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('fi').click()"
+      ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+      <div class="drop-zone-icon">📎</div>
+      <div class="drop-zone-label">ลากไฟล์หรือ <b>คลิกเลือก</b></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">PDF, DOCX, PNG ไม่เกิน 20MB</div>
+    </div>
+    <input type="file" id="fi" style="display:none" onchange="handleFileSelect(this)">
+    <div id="fprev" style="display:none;background:var(--bg);border:1px solid var(--primary);border-radius:8px;padding:9px 12px;margin-bottom:8px;display:none;align-items:center;gap:8px">
+      <span>📄</span><span id="fpname" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      <button style="background:none;border:none;color:var(--muted2);cursor:pointer;font-size:16px" onclick="clearFile()">×</button>
+    </div>
+    <div class="divider-or">หรือ</div>
+    <div style="font-size:11px;color:var(--muted2);margin-bottom:5px">ลิงก์งาน (Google Docs, Drive ฯลฯ)</div>
+    <input class="inp" id="slink" placeholder="https://..." style="margin-bottom:0"/>
+    <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="confirmSubmit()">ส่งงาน →</button>
+  `);
+}
+function handleFileSelect(inp){if(inp.files[0]){DB.selectedFile=inp.files[0];showFP(DB.selectedFile.name);}}
+function handleDrop(e){e.preventDefault();document.getElementById('drop-zone').classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f){DB.selectedFile=f;showFP(f.name);}}
+function showFP(name){document.getElementById('drop-zone').style.display='none';const fp=document.getElementById('fprev');fp.style.display='flex';document.getElementById('fpname').textContent=name;}
+function clearFile(){DB.selectedFile=null;document.getElementById('fi').value='';document.getElementById('fprev').style.display='none';document.getElementById('drop-zone').style.display='';}
+function confirmSubmit(){
+  const link=document.getElementById('slink')?.value?.trim();
+  if(!DB.selectedFile&&!link){alert('กรุณาเลือกไฟล์หรือใส่ลิงก์');return;}
+  const ts=nowStr();
+  DB.submissions[currentHWId]=DB.selectedFile?{type:'file',value:DB.selectedFile.name,submittedAt:ts}:{type:'link',value:link,submittedAt:ts};
+  const hw=DB.homework.find(h=>h.id===currentHWId);if(hw)hw.submitted=true;
+  document.getElementById('modal-body').innerHTML=`<div style="text-align:center;padding:20px 0">
+    <div style="font-size:48px;margin-bottom:10px">✅</div>
+    <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:6px">ส่งงานสำเร็จ!</div>
+    <div style="font-size:12px;color:var(--muted2)">ส่งเมื่อ ${ts}</div>
+    <button class="btn btn-primary" style="margin-top:18px" onclick="closeModal();renderTab()">เสร็จสิ้น</button>
+  </div>`;
+}
+
+// ── STUDENT GRADES
+function studentGradesHTML(){
+  const v=DB.gradesView;
+  if(v.subjectId&&v.topicId){
+    const sub=DB.subjects.find(s=>s.id===v.subjectId),topic=sub.topics.find(t=>t.id===v.topicId);
+    const asns=DB.assignments.filter(a=>a.topicId===v.topicId);
+    const ss=Math.round(getSubjectScore(sub.id)),sa=Math.round(getSubjectAvg(sub.id));
+    const mock=Array.from({length:28},(_,i)=>Math.max(10,Math.min(100,Math.round(sa+(Math.sin(i*2.3)*14)+(i%3)*3))));mock[0]=ss;
+    const sr=getRank(ss,mock);
+    return`<div class="fade-in">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="DB.gradesView={subjectId:null,topicId:null};renderTab()">← วิชาทั้งหมด</button>
+        <span style="color:var(--muted)">›</span>
+        <button class="btn btn-ghost btn-sm" onclick="DB.gradesView={subjectId:${sub.id},topicId:null};renderTab()">← ${sub.name}</button>
+        <span style="color:var(--muted)">›</span><span style="font-size:13px;font-weight:600">${topic.name}</span>
+      </div>
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="card" style="border-color:${sub.color}40"><div style="font-size:11px;color:var(--muted2)">คะแนนเฉลี่ย</div><div style="font-size:28px;font-weight:700;font-family:var(--mono);color:${sub.color};margin-top:4px">${ss}%</div><div style="font-size:11px;color:var(--muted2)">เฉลี่ยห้อง ${DB.classAvgScores[v.topicId]||70}%</div></div>
+        <div class="card" style="border-color:${sub.color}40"><div style="font-size:11px;color:var(--muted2)">อันดับในวิชา</div><div style="font-size:28px;font-weight:700;font-family:var(--mono);color:var(--amber);margin-top:4px">#${sr.rank}</div><div style="font-size:11px;color:var(--muted2)">จาก ${sr.total} คน</div></div>
+      </div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">งานในหัวข้อ ${topic.name}</div></div>
+        ${asns.length===0?'<div class="empty"><span class="empty-icon">📋</span>ยังไม่มีงาน</div>':asns.map(a=>{
+          const pct=Math.round((a.myScore/a.maxScore)*100),{rank,total}=getRank(a.myScore,a.classScores),cavg=Math.round(a.classScores.reduce((s,x)=>s+x,0)/a.classScores.length),cp=Math.round((cavg/a.maxScore)*100),rc=rank<=5?'var(--green)':rank<=10?'var(--cyan)':rank<=20?'var(--amber)':'var(--muted2)';
+          return`<div style="padding:12px 0;border-bottom:1px solid var(--border)">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <div><div style="font-size:13px;font-weight:600">${a.name}</div><div style="font-size:10px;color:var(--muted)">${a.date}</div></div>
+              <div style="text-align:right"><div style="font-size:16px;font-weight:700;font-family:var(--mono);color:${pct>=70?'var(--green)':'var(--red)'}">${a.myScore}/${a.maxScore}</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center">
+              <div><div style="position:relative;height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:3px"><div style="position:absolute;height:100%;width:${cp}%;background:rgba(34,211,238,.3);border-radius:99px"></div><div style="position:absolute;height:100%;width:${pct}%;background:${sub.color};border-radius:99px"></div></div><div style="font-size:10px;color:var(--muted2);font-family:var(--mono)">เฉลี่ย ${cp}%</div></div>
+              <div style="text-align:center;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:5px 12px;min-width:64px"><div style="font-size:16px;font-weight:700;font-family:var(--mono);color:${rc}">#${rank}</div><div style="font-size:9px;color:var(--muted2)">/ ${total}</div></div>
+            </div>
+          </div>`;}).join('')}
+      </div>
+    </div>`;
+  }
+  if(v.subjectId){
+    const sub=DB.subjects.find(s=>s.id===v.subjectId),ss=Math.round(getSubjectScore(sub.id)),sa=Math.round(getSubjectAvg(sub.id));
+    const mock=Array.from({length:28},(_,i)=>Math.max(10,Math.min(100,Math.round(sa+(Math.sin(i*2.3)*14)+(i%3)*3))));mock[0]=ss;
+    const{rank,total}=getRank(ss,mock);
+    return`<div class="fade-in">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+        <button class="btn btn-ghost btn-sm" onclick="DB.gradesView={subjectId:null,topicId:null};renderTab()">← วิชาทั้งหมด</button>
+        <span style="color:var(--muted)">›</span><span style="font-size:13px;font-weight:600">${sub.emoji} ${sub.name}</span>
+      </div>
+      <div class="grid3" style="margin-bottom:16px">
+        <div class="card" style="border-color:${sub.color}40"><div style="font-size:11px;color:var(--muted2)">คะแนนรวม</div><div style="font-size:28px;font-weight:700;font-family:var(--mono);color:${sub.color};margin-top:4px">${ss}%</div><div style="font-size:11px;color:var(--muted2)">เฉลี่ย ${sa}%</div></div>
+        <div class="card" style="border-color:${sub.color}40"><div style="font-size:11px;color:var(--muted2)">อันดับ</div><div style="font-size:28px;font-weight:700;font-family:var(--mono);color:var(--amber);margin-top:4px">#${rank}</div><div style="font-size:11px;color:var(--muted2)">จาก ${total} คน</div></div>
+        <div class="card" style="border-color:${sub.color}40"><div style="font-size:11px;color:var(--muted2)">Topics</div><div style="font-size:28px;font-weight:700;font-family:var(--mono);color:var(--cyan);margin-top:4px">${sub.topics.length}</div><div style="font-size:11px;color:var(--muted2)">หัวข้อ</div></div>
+      </div>
+      <div class="card">
+        ${sub.topics.map(t=>{const sc=DB.studentScores[t.id],pct=sc?Math.round((sc.score/sc.max)*100):0,avg=DB.classAvgScores[t.id]||70,ac=DB.assignments.filter(a=>a.topicId===t.id).length;
+          return`<div onclick="DB.gradesView={subjectId:${sub.id},topicId:'${t.id}'};renderTab()" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer" onmouseover="this.style.background='rgba(255,255,255,.02)'" onmouseout="this.style.background=''">
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13px;font-weight:500">${t.name}</span><span style="font-family:var(--mono);font-size:13px;font-weight:700;color:${pct>=avg?'var(--green)':'var(--red)'}">${pct}%</span></div>
+              <div style="position:relative;height:6px;background:var(--border);border-radius:99px;overflow:hidden"><div style="position:absolute;height:100%;width:${avg}%;background:rgba(34,211,238,.3);border-radius:99px"></div><div style="position:absolute;height:100%;width:${pct}%;background:${sub.color};border-radius:99px"></div></div>
+              <div style="font-size:10px;color:var(--muted2);margin-top:3px;font-family:var(--mono)">เฉลี่ย ${avg}% · น้ำหนัก ${t.weight}% · ${ac} งาน</div>
+            </div><div style="color:var(--muted)">›</div>
+          </div>`;}).join('')}
+      </div>
+    </div>`;
+  }
+  return`<div class="section-header fade-in"><div class="section-title">คะแนนรายวิชา</div></div>
+  <div class="grid-auto fade-in">
+    ${DB.subjects.map(sub=>{const score=getSubjectScore(sub.id),avg=getSubjectAvg(sub.id),mock=Array.from({length:28},(_,i)=>Math.max(10,Math.min(100,Math.round(avg+(Math.sin(i*2.3)*14)+(i%3)*3))));mock[0]=Math.round(score);const{rank,total}=getRank(Math.round(score),mock);
+      return`<div class="card" style="cursor:pointer;transition:border-color .2s" onclick="DB.gradesView={subjectId:${sub.id},topicId:null};renderTab()" onmouseover="this.style.borderColor='${sub.color}'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:7px"><span style="font-size:20px">${sub.emoji}</span><span style="font-weight:600">${sub.name}</span></div>
+          <span style="font-size:20px;font-weight:700;font-family:var(--mono);color:${score>=avg?'var(--green)':'var(--red)'}">${Math.round(score)}%</span>
+        </div>
+        <div style="position:relative;height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:7px">
+          <div style="position:absolute;height:100%;width:${avg}%;background:rgba(34,211,238,.25);border-radius:99px"></div>
+          <div style="position:absolute;height:100%;width:${Math.round(score)}%;background:${sub.color};border-radius:99px"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:10px;color:var(--muted2);font-family:var(--mono)">เฉลี่ย ${Math.round(avg)}%</span>
+          <span class="tag" style="background:var(--bg);border:1px solid var(--border);color:${rank<=5?'var(--green)':rank<=10?'var(--cyan)':'var(--amber)'}">#${rank}/${total}</span>
+        </div>
+      </div>`;}).join('')}
+  </div>`;
+}
+
+// ── SPIDER
+let spiderZones=[];
+function drawSpider(){
+  const canvas=document.getElementById('spiderChart');if(!canvas)return;
+  const ctx=canvas.getContext('2d');spiderZones=[];ctx.clearRect(0,0,canvas.width,canvas.height);
+  const cx=canvas.width/2,cy=canvas.height/2-10,r=Math.min(canvas.width,canvas.height)/2-55;
+  DB.spiderView==='outer'?drawSpiderOuter(ctx,cx,cy,r):drawSpiderInner(ctx,cx,cy,r,DB.spiderView);
+  canvas.onclick=handleSpiderClick;
+}
+function spt(cx,cy,r,n,v,i){const a=(Math.PI*2/n)*i-Math.PI/2;return[cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v];}
+function drawGrid(ctx,cx,cy,r,n,labels){
+  for(let l=1;l<=5;l++){ctx.beginPath();for(let i=0;i<n;i++){const[x,y]=spt(cx,cy,r,n,l/5,i);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.closePath();ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;ctx.stroke();}
+  for(let i=0;i<n;i++){const[x,y]=spt(cx,cy,r,n,1,i);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.strokeStyle='rgba(255,255,255,.07)';ctx.stroke();}
+  ctx.font='500 11px Kanit,sans-serif';ctx.textAlign='center';labels.forEach((lb,i)=>{const[x,y]=spt(cx,cy,r,n,1.3,i);ctx.fillStyle='#9ca3af';ctx.fillText(lb,x,y+4);});
+}
+function drawPoly(ctx,cx,cy,r,n,vals,fill,stroke,lw){
+  ctx.beginPath();vals.forEach((v,i)=>{const[x,y]=spt(cx,cy,r,n,v,i);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();
+}
+function drawSpiderOuter(ctx,cx,cy,r){
+  const items=DB.subjects,n=items.length,sv=items.map(s=>getSubjectScore(s.id)/100),av=items.map(s=>getSubjectAvg(s.id)/100);
+  drawGrid(ctx,cx,cy,r,n,items.map(s=>s.name));
+  drawPoly(ctx,cx,cy,r,n,av,'rgba(34,211,238,.1)','rgba(34,211,238,.5)',1.5);
+  drawPoly(ctx,cx,cy,r,n,sv,'rgba(99,102,241,.25)','rgba(167,139,250,.9)',2);
+  items.forEach((sub,i)=>{const[px,py]=spt(cx,cy,r,n,sv[i],i);ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fillStyle=sub.color;ctx.fill();const[lx,ly]=spt(cx,cy,r,n,1.3,i);spiderZones.push({x:lx,y:ly,r:28,action:()=>drillSpider(sub.id)});});
+}
+function drawSpiderInner(ctx,cx,cy,r,sid){
+  const sub=DB.subjects.find(s=>s.id===sid);if(!sub)return;const n=sub.topics.length;
+  const sv=sub.topics.map(t=>{const sc=DB.studentScores[t.id];return sc?sc.score/sc.max:0;}),av=sub.topics.map(t=>(DB.classAvgScores[t.id]||0)/100);
+  drawGrid(ctx,cx,cy,r,n,sub.topics.map(t=>t.name));
+  drawPoly(ctx,cx,cy,r,n,av,'rgba(34,211,238,.1)','rgba(34,211,238,.5)',1.5);
+  drawPoly(ctx,cx,cy,r,n,sv,sub.color+'40',sub.color,2);
+  sub.topics.forEach((t,i)=>{const[px,py]=spt(cx,cy,r,n,sv[i],i);ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fillStyle=sub.color;ctx.fill();});
+}
+function drillSpider(sid){DB.spiderView=sid;const sub=DB.subjects.find(s=>s.id===sid);document.getElementById('spider-title').textContent=`${sub.emoji} ${sub.name} — รายหัวข้อ`;document.getElementById('spider-back').style.display='';drawSpider();}
+function spiderBack(){DB.spiderView='outer';document.getElementById('spider-title').textContent='แผนภูมิสมรรถนะรายวิชา';document.getElementById('spider-back').style.display='none';drawSpider();}
+function handleSpiderClick(e){const canvas=document.getElementById('spiderChart');if(!canvas)return;const rect=canvas.getBoundingClientRect(),sx=canvas.width/rect.width,sy=canvas.height/rect.height,mx=(e.clientX-rect.left)*sx,my=(e.clientY-rect.top)*sy;for(const z of spiderZones){if(Math.hypot(mx-z.x,my-z.y)<=z.r){z.action();return;}}}
+
+// ── TEACHER DASHBOARD
+function teacherDashHTML(){
+  const ca=Math.round(DB.subjects.reduce((s,sub)=>s+getSubjectAvg(sub.id),0)/DB.subjects.length);
+  return`<div class="stats-row fade-in">
+    <div class="stat-card"><div class="stat-icon">👨‍🎓</div><div class="stat-label">นักเรียน</div><div class="stat-val" style="color:var(--cyan)">28</div></div>
+    <div class="stat-card"><div class="stat-icon">📖</div><div class="stat-label">วิชา</div><div class="stat-val" style="color:#818cf8">${DB.subjects.length}</div></div>
+    <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-label">เฉลี่ยห้อง</div><div class="stat-val" style="color:var(--green)">${ca}%</div></div>
+    <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-label">งานทั้งหมด</div><div class="stat-val" style="color:var(--amber)">${DB.homework.length}</div></div>
+  </div>
+  <div class="card fade-in"><div class="section-title" style="margin-bottom:14px">ภาพรวมคะแนนรายวิชา</div>
+    ${DB.subjects.map(sub=>{const avg=getSubjectAvg(sub.id);return`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${sub.emoji} ${sub.name}</span><span style="font-family:var(--mono);color:${sub.color}">${Math.round(avg)}%</span></div><div style="height:7px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:${avg}%;background:${sub.color};border-radius:99px"></div></div></div>`;}).join('')}
+  </div>`;
+}
+
+// ── TEACHER TIMETABLE (editable)
+function openAddClassModal(){
+  openModal('เพิ่มคาบเรียนใหม่','',`
+    <label class="modal-label">วิชา</label>
+    <select class="inp" id="tc-subject">${DB.subjects.map(s=>`<option value="${s.id}">${s.emoji} ${s.name}</option>`).join('')}</select>
+    <label class="modal-label">วัน</label>
+    <select class="inp" id="tc-day">${DAYS.slice(1).map((d,i)=>`<option value="${i+1}">${d}</option>`).join('')}</select>
+    <label class="modal-label">เวลาเริ่ม / สิ้นสุด</label>
+    <div class="inp-row"><input class="inp" id="tc-start" placeholder="09:00"/><input class="inp" id="tc-end" placeholder="10:30"/></div>
+    <label class="modal-label">ห้องเรียน</label>
+    <input class="inp" id="tc-room" placeholder="เช่น ห้อง 301"/>
+    <label class="modal-label">อาจารย์ผู้สอน</label>
+    <input class="inp" id="tc-teacher" value="${DB.currentUser}"/>
+    <label class="modal-label">ประเภท</label>
+    <select class="inp" id="tc-type"><option value="lecture">Lecture</option><option value="lab">Lab</option><option value="tutorial">Tutorial</option></select>
+    <label class="modal-label">หมายเหตุ</label>
+    <input class="inp" id="tc-note" placeholder="เช่น ใส่ชุด Lab" style="margin-bottom:12px"/>
+    <button class="btn btn-primary btn-full" onclick="saveNewClass()">บันทึกคาบ</button>
+  `);
+}
+function saveNewClass(){
+  const start=document.getElementById('tc-start').value.trim(),end=document.getElementById('tc-end').value.trim(),room=document.getElementById('tc-room').value.trim();
+  if(!start||!end||!room){alert('กรุณากรอกเวลาและห้อง');return;}
+  DB.timetable.push({id:genId(),day:+document.getElementById('tc-day').value,subjectId:+document.getElementById('tc-subject').value,room,start,end,type:document.getElementById('tc-type').value,teacher:document.getElementById('tc-teacher').value,note:document.getElementById('tc-note').value});
+  closeModal();renderTab();
+}
+function openEditClassModal(id){
+  const ev=DB.timetable.find(e=>e.id===id);if(!ev)return;
+  const sub=DB.subjects.find(s=>s.id===ev.subjectId);
+  openModal(`แก้ไขคาบ`,`${sub?.name||''}`,`
+    <label class="modal-label">วิชา</label>
+    <select class="inp" id="ec-subject">${DB.subjects.map(s=>`<option value="${s.id}" ${s.id===ev.subjectId?'selected':''}>${s.emoji} ${s.name}</option>`).join('')}</select>
+    <label class="modal-label">วัน</label>
+    <select class="inp" id="ec-day">${DAYS.slice(1).map((d,i)=>`<option value="${i+1}" ${i+1===ev.day?'selected':''}>${d}</option>`).join('')}</select>
+    <label class="modal-label">เวลาเริ่ม / สิ้นสุด</label>
+    <div class="inp-row"><input class="inp" id="ec-start" value="${ev.start}"/><input class="inp" id="ec-end" value="${ev.end}"/></div>
+    <label class="modal-label">ห้องเรียน</label>
+    <input class="inp" id="ec-room" value="${ev.room}"/>
+    <label class="modal-label">อาจารย์</label>
+    <input class="inp" id="ec-teacher" value="${ev.teacher||''}"/>
+    <label class="modal-label">ประเภท</label>
+    <select class="inp" id="ec-type"><option value="lecture" ${ev.type==='lecture'?'selected':''}>Lecture</option><option value="lab" ${ev.type==='lab'?'selected':''}>Lab</option><option value="tutorial" ${ev.type==='tutorial'?'selected':''}>Tutorial</option></select>
+    <label class="modal-label">หมายเหตุ</label>
+    <input class="inp" id="ec-note" value="${ev.note||''}" style="margin-bottom:12px"/>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" style="flex:1" onclick="saveEditClass('${id}')">บันทึก</button>
+      <button class="btn btn-danger" onclick="deleteClass('${id}')">ลบคาบ</button>
+    </div>
+  `);
+}
+function saveEditClass(id){
+  const ev=DB.timetable.find(e=>e.id===id);if(!ev)return;
+  ev.subjectId=+document.getElementById('ec-subject').value;ev.day=+document.getElementById('ec-day').value;
+  ev.start=document.getElementById('ec-start').value;ev.end=document.getElementById('ec-end').value;
+  ev.room=document.getElementById('ec-room').value;ev.teacher=document.getElementById('ec-teacher').value;
+  ev.type=document.getElementById('ec-type').value;ev.note=document.getElementById('ec-note').value;
+  closeModal();renderTab();
+}
+function deleteClass(id){if(!confirm('ลบคาบนี้?'))return;DB.timetable=DB.timetable.filter(e=>e.id!==id);closeModal();renderTab();}
+
+// ── TEACHER HOMEWORK
+function teacherHWHTML(){
+  return`<div class="section-header fade-in"><div class="section-title">งาน / การบ้านทั้งหมด</div><button class="btn btn-primary btn-sm" onclick="openAddHWModal()">+ เพิ่มงาน</button></div>
+  <div class="fade-in">
+    ${DB.homework.map(hw=>{const sub=DB.subjects.find(s=>s.id===hw.subjectId),topic=sub?.topics.find(t=>t.id===hw.topicId),d=daysUntil(hw.due);
+      return`<div class="card card-sm" style="margin-bottom:8px;display:flex;align-items:center;gap:12px">
+        <div style="width:36px;height:36px;border-radius:9px;background:${sub.color}20;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${sub.emoji}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:600">${hw.name}</div><div style="font-size:11px;color:var(--muted2)">${sub.name} · ${topic?.name||''} · ${hw.maxScore} คะแนน</div><div style="font-size:10px;color:${d<=0?'var(--red)':d<=2?'var(--amber)':'var(--muted)'};margin-top:2px">กำหนดส่ง ${hw.due}</div></div>
+        <div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" onclick="openEditHWModal(${hw.id})">แก้ไข</button><button class="btn btn-danger btn-sm" onclick="deleteHW(${hw.id})">ลบ</button></div>
+      </div>`;}).join('')}
+  </div>`;
+}
+function openAddHWModal(){openModal('เพิ่มงานใหม่','',hwForm(null));}
+function openEditHWModal(id){const hw=DB.homework.find(h=>h.id===id);openModal('แก้ไขงาน',hw?.name||'',hwForm(hw));}
+function hwForm(hw){
+  const selSub=hw?DB.subjects.find(s=>s.id===hw.subjectId):DB.subjects[0];
+  return`<label class="modal-label">วิชา</label>
+    <select class="inp" id="hw-subject" onchange="refreshTopicSel()">${DB.subjects.map(s=>`<option value="${s.id}" ${hw&&s.id===hw.subjectId?'selected':''}>${s.emoji} ${s.name}</option>`).join('')}</select>
+    <label class="modal-label">หัวข้อ</label>
+    <select class="inp" id="hw-topic">${selSub.topics.map(t=>`<option value="${t.id}" ${hw&&t.id===hw.topicId?'selected':''}>${t.name}</option>`).join('')}</select>
+    <label class="modal-label">ชื่องาน</label>
+    <input class="inp" id="hw-name" placeholder="ชื่องาน" value="${hw?hw.name:''}"/>
+    <label class="modal-label">รายละเอียด</label>
+    <textarea class="inp" id="hw-desc" rows="3" placeholder="รายละเอียด คำอธิบาย...">${hw?hw.description||'':''}</textarea>
+    <div class="inp-row">
+      <div style="flex:1"><label class="modal-label">กำหนดส่ง</label><input class="inp" type="date" id="hw-due" value="${hw?hw.due:''}" style="margin-bottom:0"/></div>
+      <div style="width:90px"><label class="modal-label">คะแนนเต็ม</label><input class="inp" type="number" id="hw-max" value="${hw?hw.maxScore:20}" style="margin-bottom:0"/></div>
+    </div>
+    <label class="modal-label">ลิงก์เอกสาร</label>
+    <input class="inp" id="hw-link" placeholder="https://..." value="${hw?hw.attachLink||':''}" style="margin-bottom:12px"/>
+    <button class="btn btn-primary btn-full" onclick="saveHW(${hw?hw.id:'null'})">${hw?'บันทึก':'เพิ่มงาน'}</button>`;
+}
+function refreshTopicSel(){const sid=+document.getElementById('hw-subject').value,sub=DB.subjects.find(s=>s.id===sid);document.getElementById('hw-topic').innerHTML=sub.topics.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');}
+function saveHW(id){
+  const name=document.getElementById('hw-name').value.trim(),due=document.getElementById('hw-due').value;
+  if(!name||!due){alert('กรุณากรอกชื่องานและกำหนดส่ง');return;}
+  const obj={subjectId:+document.getElementById('hw-subject').value,topicId:document.getElementById('hw-topic').value,name,due,maxScore:+document.getElementById('hw-max').value,description:document.getElementById('hw-desc').value.trim(),attachLink:document.getElementById('hw-link').value.trim()};
+  if(id==='null'||id===null){DB.homework.push({id:Date.now(),...obj,submitted:false});}
+  else{const hw=DB.homework.find(h=>h.id===id);if(hw)Object.assign(hw,obj);}
+  closeModal();renderTab();
+}
+function deleteHW(id){if(!confirm('ลบงานนี้?'))return;DB.homework=DB.homework.filter(h=>h.id!==id);renderTab();}
+
+// ── TEACHER GRADING
+function teacherGradingHTML(){
+  const sub=DB.subjects.find(s=>s.id===DB.selectedSubjectId)||DB.subjects[0];
+  return`<div class="teacher-grid fade-in">
+    <div><div class="form-card">
+      <h3>บันทึกคะแนน</h3>
+      <label class="modal-label">วิชา</label>
+      <select class="inp" id="g-subject" onchange="DB.selectedSubjectId=+this.value;renderTab()">${DB.subjects.map(s=>`<option value="${s.id}" ${s.id===DB.selectedSubjectId?'selected':''}>${s.emoji} ${s.name}</option>`).join('')}</select>
+      <label class="modal-label">หัวข้อ</label>
+      <select class="inp" id="g-topic">${sub.topics.map(t=>`<option value="${t.id}">${t.name} (${t.weight}%)</option>`).join('')}</select>
+      <label class="modal-label">ชื่องาน</label>
+      <input class="inp" id="g-task" placeholder="เช่น Quiz บทที่ 3"/>
+      <label class="modal-label">นักเรียน</label>
+      <input class="inp" id="g-student" value="นายสมชาย ใจดี"/>
+      <label class="modal-label">คะแนน / เต็ม</label>
+      <div class="inp-row"><input class="inp" id="g-score" type="number" placeholder="ได้"/><input class="inp" id="g-max" type="number" placeholder="เต็ม" value="100"/></div>
+      <button class="btn btn-primary btn-full" onclick="addGradeEntry()">+ บันทึก</button>
+    </div></div>
+    <div class="card">
+      <div class="section-header"><div class="section-title">รายการที่บันทึก</div></div>
+      ${DB.gradingEntries.length===0?'<div class="empty"><span class="empty-icon">📋</span>ยังไม่มีคะแนน</div>':
+        `<table class="scores-table"><thead><tr><th>นักเรียน</th><th>วิชา/Topic</th><th>งาน</th><th>คะแนน</th><th></th></tr></thead><tbody>
+          ${DB.gradingEntries.map((e,i)=>{const s2=DB.subjects.find(x=>x.id===e.subjectId),tp=s2?.topics.find(t=>t.id===e.topicId),pct=Math.round((e.score/e.max)*100);
+            return`<tr><td>${e.student}</td><td><span style="font-size:12px">${s2?.emoji} ${s2?.name}</span><br><span class="tag" style="background:${s2?.color}18;color:${s2?.color};font-size:10px">${tp?.name}</span></td><td>${e.taskName}</td><td style="font-family:var(--mono);color:${pct>=70?'var(--green)':'var(--red)'}">${e.score}/${e.max}</td><td><button class="btn btn-danger btn-sm" onclick="removeGradeEntry(${i})">ลบ</button></td></tr>`;}).join('')}
+        </tbody></table>`}
+    </div>
+  </div>`;
+}
+function addGradeEntry(){
+  const sid=+document.getElementById('g-subject').value,tid=document.getElementById('g-topic').value,task=document.getElementById('g-task').value.trim(),score=+document.getElementById('g-score').value,max=+document.getElementById('g-max').value,student=document.getElementById('g-student').value.trim();
+  if(!task||!score||!max||!student){alert('กรุณากรอกให้ครบ');return;}
+  DB.gradingEntries.push({subjectId:sid,topicId:tid,taskName:task,score,max,student});
+  if(student==='นายสมชาย ใจดี'){const ex=DB.studentScores[tid];if(ex)DB.studentScores[tid]={score:Math.round((ex.score+score)/2),max:ex.max};else DB.studentScores[tid]={score,max};}
+  renderTab();
+}
+function removeGradeEntry(i){DB.gradingEntries.splice(i,1);renderTab();}
+
+// ── TEACHER SUBJECTS
+function teacherSubjectsHTML(){
+  const sel=DB.subjects.find(s=>s.id===DB.selectedSubjectId)||DB.subjects[0];
+  return`<div class="teacher-grid fade-in">
+    <div><div class="form-card"><h3>วิชาทั้งหมด</h3>
+      ${DB.subjects.map(s=>`<div class="subject-pill ${s.id===sel.id?'selected':''}" onclick="DB.selectedSubjectId=${s.id};renderTab()"><span>${s.emoji} ${s.name}</span><span style="font-size:10px;color:var(--muted)">${s.topics.length} topics</span></div>`).join('')}
+      <button class="btn btn-ghost btn-full" style="margin-top:4px" onclick="openAddSubjectModal()">+ เพิ่มวิชา</button>
+    </div></div>
+    <div><div class="card">
+      <div class="section-header"><div class="section-title">${sel.emoji} ${sel.name}</div>
+        <div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" onclick="openEditSubjectModal(${sel.id})">แก้ไข</button><button class="btn btn-danger btn-sm" onclick="deleteSubject(${sel.id})">ลบวิชา</button></div>
+      </div>
+      ${sel.topics.map(t=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">${t.name}</div><div style="font-size:11px;color:var(--muted2);font-family:var(--mono)">น้ำหนัก ${t.weight}%</div></div>
+        <div style="width:70px;height:5px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:${t.weight}%;background:${sel.color};border-radius:99px"></div></div>
+        <button class="btn btn-ghost btn-sm" onclick="openEditTopicModal(${sel.id},'${t.id}')">แก้ไข</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTopic(${sel.id},'${t.id}')">ลบ</button>
+      </div>`).join('')}
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="font-size:12px;color:var(--muted2);margin-bottom:8px">เพิ่ม Topic ใหม่</div>
+        <div class="inp-row"><input class="inp" id="nt-name" placeholder="ชื่อ topic" style="margin-bottom:0"/><input class="inp" id="nt-w" type="number" placeholder="%" style="max-width:70px;margin-bottom:0"/><button class="btn btn-primary" onclick="addTopic(${sel.id})">+</button></div>
+      </div>
+    </div></div>
+  </div>`;
+}
+function openAddSubjectModal(){
+  openModal('เพิ่มวิชาใหม่','',`<label class="modal-label">ชื่อวิชา</label><input class="inp" id="ns-name" placeholder="เช่น ฟิสิกส์"/>
+    <label class="modal-label">Emoji</label><input class="inp" id="ns-emoji" value="📚"/>
+    <label class="modal-label">สี</label><input class="inp" id="ns-color" type="color" value="#6366f1" style="height:38px;padding:4px;margin-bottom:12px"/>
+    <button class="btn btn-primary btn-full" onclick="saveNewSubject()">เพิ่มวิชา</button>`);
+}
+function saveNewSubject(){
+  const name=document.getElementById('ns-name').value.trim();if(!name){alert('กรุณากรอกชื่อวิชา');return;}
+  const id=DB.subjects.reduce((mx,s)=>Math.max(mx,s.id),0)+1;
+  DB.subjects.push({id,name,emoji:document.getElementById('ns-emoji').value.trim(),color:document.getElementById('ns-color').value,topics:[]});
+  DB.selectedSubjectId=id;closeModal();renderTab();
+}
+function openEditSubjectModal(id){
+  const sub=DB.subjects.find(s=>s.id===id);
+  openModal('แก้ไขวิชา',sub.name,`<label class="modal-label">ชื่อวิชา</label><input class="inp" id="es-name" value="${sub.name}"/>
+    <label class="modal-label">Emoji</label><input class="inp" id="es-emoji" value="${sub.emoji}"/>
+    <label class="modal-label">สี</label><input class="inp" id="es-color" type="color" value="${sub.color}" style="height:38px;padding:4px;margin-bottom:12px"/>
+    <button class="btn btn-primary btn-full" onclick="saveEditSubject(${id})">บันทึก</button>`);
+}
+function saveEditSubject(id){const sub=DB.subjects.find(s=>s.id===id);sub.name=document.getElementById('es-name').value.trim();sub.emoji=document.getElementById('es-emoji').value.trim();sub.color=document.getElementById('es-color').value;closeModal();renderTab();}
+function deleteSubject(id){if(!confirm('ลบวิชานี้?'))return;DB.subjects=DB.subjects.filter(s=>s.id!==id);DB.selectedSubjectId=DB.subjects[0]?.id||1;renderTab();}
+function openEditTopicModal(subId,topicId){
+  const sub=DB.subjects.find(s=>s.id===subId),t=sub.topics.find(x=>x.id===topicId);
+  openModal('แก้ไข Topic',t.name,`<label class="modal-label">ชื่อ</label><input class="inp" id="et-name" value="${t.name}"/>
+    <label class="modal-label">น้ำหนัก (%)</label><input class="inp" id="et-w" type="number" value="${t.weight}" style="margin-bottom:12px"/>
+    <button class="btn btn-primary btn-full" onclick="saveEditTopic(${subId},'${topicId}')">บันทึก</button>`);
+}
+function saveEditTopic(subId,topicId){const sub=DB.subjects.find(s=>s.id===subId),t=sub.topics.find(x=>x.id===topicId);t.name=document.getElementById('et-name').value.trim();t.weight=+document.getElementById('et-w').value;closeModal();renderTab();}
+function deleteTopic(subId,topicId){if(!confirm('ลบ topic?'))return;const sub=DB.subjects.find(s=>s.id===subId);sub.topics=sub.topics.filter(t=>t.id!==topicId);renderTab();}
+function addTopic(subId){const name=document.getElementById('nt-name').value.trim(),weight=+document.getElementById('nt-w').value;if(!name||!weight){alert('กรุณากรอกชื่อและน้ำหนัก');return;}const sub=DB.subjects.find(s=>s.id===subId);sub.topics.push({id:'t'+genId(),name,weight});renderTab();}
+</script>
+</body>
+</html>
